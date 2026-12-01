@@ -101,9 +101,15 @@ for (const name of await readdir(join(docs, "posts"))) {
 }
 posts.sort((a,b) => b.date.localeCompare(a.date) || b.url.localeCompare(a.url));
 const home = render(await readFile(join(docs, "index.md"), "utf8"), "/");
-const bio = (await readFile(join(docs, "profile.txt"), "utf8")).trim();
-entries.find(entry => entry.url === "/")!.text += " " + bio;
-await page("/", home.title, home.body.replace("<!-- profile-bio -->", () => escape(bio)).replace("<!-- recent-posts -->", postList(posts.slice(0, 3))));
+const profile = JSON.parse(await readFile(join(docs, "profile.json"), "utf8"));
+const inlineMarkdown = new MarkdownIt({ html: false });
+const sectionHtml = new Map<string, string>([["bio", escape(profile.bio)]]);
+for (const key of ["projects", "career", "tools", "activities"]) {
+  const items = profile[key].split(/\r?\n/).map((line: string) => line.trim()).filter(Boolean);
+  sectionHtml.set(key, "<ul>" + items.map((line: string) => "<li>" + inlineMarkdown.renderInline(line) + "</li>").join("") + "</ul>");
+}
+entries.find(entry => entry.url === "/")!.text += " " + Object.values(profile).join(" ");
+await page("/", home.title, home.body.replace("<!-- recent-posts -->", postList(posts.slice(0, 3))).replace(/<!-- profile-(\w+) -->/g, (_, key) => sectionHtml.get(key)!));
 await page("/posts/", "게시물", `<section class="archive"><h1>게시물</h1>${postList(posts)}</section>`);
 await page("/write/", "수정", await readFile(join(docs,"write.md"),"utf8"), "/javascripts/editor.js");
 await page("/search/", "검색", '<section class="search"><h1>검색</h1><label for="query">제목 또는 본문</label><input id="query" name="q" type="search" placeholder="검색어 입력" enterkeyhint="search"><p role="status"></p><ul id="results"></ul></section>', "/assets/search.js");

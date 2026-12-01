@@ -128,7 +128,7 @@ declare global { interface Window { __blogEditorInitialized?: boolean } }
       const infoMode = root.querySelector<HTMLButtonElement>("#info-mode")!;
       const postPanel = root.querySelector<HTMLElement>("#post-panel")!;
       const profilePanel = root.querySelector<HTMLElement>("#profile-panel")!;
-      const bio = root.querySelector<HTMLTextAreaElement>("#bio")!;
+      const fields = ["bio", "projects", "career", "tools", "activities"].map(key => root.querySelector<HTMLTextAreaElement>("#" + key)!);
       const save = root.querySelector<HTMLButtonElement>("#bio-save")!;
       const feedback = root.querySelector<HTMLElement>("#bio-status")!;
       let sha = "";
@@ -142,23 +142,25 @@ declare global { interface Window { __blogEditorInitialized?: boolean } }
       async function syncProfile(saving: boolean) {
         if (busy) return;
         busy = true;
-        bio.disabled = save.disabled = true;
+        save.disabled = true;
+        for (const field of fields) field.disabled = true;
         feedback.textContent = saving ? "저장 중…" : "불러오는 중…";
         try {
           const response = await window.fetch("/api/profile", saving ? {
             method: "PUT", headers: { "Content-Type": "application/json", "X-CSRF-Token": session.csrf },
-            body: JSON.stringify({ bio: bio.value, sha })
+            body: JSON.stringify({ ...Object.fromEntries(fields.map(field => [field.id, field.value])), sha })
           } : { cache: "no-store" });
           const data = await response.json();
-          if (!response.ok) throw new Error(data.error || "소개글 요청에 실패했습니다.");
+          if (!response.ok) throw new Error(data.error || "프로필 정보 요청에 실패했습니다.");
           sha = data.sha;
-          if (!saving) bio.value = data.bio;
+          if (!saving) for (const field of fields) field.value = data[field.id];
           feedback.textContent = saving ? "저장했습니다. 배포가 끝나면 홈에 반영됩니다." : "";
         } catch (error) {
-          feedback.textContent = error instanceof Error ? error.message : "소개글 요청에 실패했습니다.";
+          feedback.textContent = error instanceof Error ? error.message : "프로필 정보 요청에 실패했습니다.";
         } finally {
           busy = false;
-          bio.disabled = save.disabled = !sha;
+          save.disabled = !sha;
+          for (const field of fields) field.disabled = !sha;
         }
       }
       writeMode.onclick = () => selectInfo(false);

@@ -277,21 +277,22 @@ test("post management rejects unauthenticated users, CSRF and paths outside post
 test("profile reads Korean text and saves with CSRF and version checking", async () => {
   const env = environment();
   const headers = await authenticated(env);
-  const body = JSON.stringify({ bio: "새 소개", sha: OLD });
+  const info = { bio: "새 소개", projects: "[프로젝트](https://example.com)", career: "경력", tools: "Rust", activities: "" };
+  const body = JSON.stringify({ ...info, sha: OLD });
   assert.equal((await call(env, "/api/profile")).status, 401);
   assert.equal((await call(env, "/api/profile", { method: "PUT", headers: { ...headers, "X-CSRF-Token": "wrong" }, body })).status, 403);
   let saved = false;
   await upstream(async (url, options) => {
-    assert.ok(url.includes("/contents/docs/profile.txt"));
-    if (options.method !== "PUT") return fileResponse("기존 소개\n", OLD);
+    assert.ok(url.includes("/contents/docs/profile.json"));
+    if (options.method !== "PUT") return fileResponse(JSON.stringify({ ...info, bio: "기존 소개" }), OLD);
     const payload = JSON.parse(options.body);
     assert.equal(payload.sha, OLD);
-    assert.equal(Buffer.from(payload.content, "base64").toString(), "새 소개\n");
+    assert.deepEqual(JSON.parse(Buffer.from(payload.content, "base64").toString()), info);
     if (saved) return response({}, 409);
     saved = true;
     return response({ content: { sha: NEW } });
   }, async () => {
-    assert.deepEqual(await (await call(env, "/api/profile", { headers })).json(), { bio: "기존 소개", sha: OLD });
+    assert.deepEqual(await (await call(env, "/api/profile", { headers })).json(), { ...info, bio: "기존 소개", sha: OLD });
     const save = () => call(env, "/api/profile", { method: "PUT", headers, body });
     assert.equal((await (await save()).json()).sha, NEW);
     assert.equal((await save()).status, 409);

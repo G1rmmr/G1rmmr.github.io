@@ -35,7 +35,7 @@ time { color: var(--muted); font: .83rem/1.5 ui-monospace, monospace; font-varia
 .home-layout { display: grid; grid-template-columns: minmax(12rem, .85fr) minmax(0, 2fr); gap: clamp(2rem, 7vw, 6rem); }
 .profile-heading { width: max-content; max-width: 100%; }
 .avatar { display: block; contain: inline-size; width: 75%; }
-.avatar img { display: block; width: 100%; height: auto; aspect-ratio: 1; }
+.avatar img { border-radius: 50%; object-fit: cover; display: block; width: 100%; height: auto; aspect-ratio: 1; }
 .bio { white-space: pre-line; overflow-wrap: anywhere; }
 .profile h1 { font-size: clamp(2rem, 4vw, 3rem); margin: 1rem 0 .25rem; }
 .profile p { margin: .3rem 0; }

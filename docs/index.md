@@ -33,27 +33,22 @@
 
 ## 프로젝트
 
-- [Art Gallery Ghost](https://github.com/G1rmmr/art-gallery-ghost-cmake) · MIR 2.0
-- [White ashes](https://github.com/G1rmmr/opengl-tutorial) · OpenGL Graphics
-- [C++ ECS Project](https://github.com/G1rmmr/penitence-source) · MIR 1.0
+<!-- profile-projects -->
 
 </section>
 <section class="resume">
 
 ## 경력과 학력
 
-- 넥스캠 · 윈도우즈 앱 개발 및 PM (2025.05 ~ )
-- 인천대학교 · 컴퓨터공학부 학사 (2017.03 ~ 2023.08)
+<!-- profile-career -->
 
 ## 개발 환경
 
-- 언어 · C/C++, C#, Python
-- 도구 · Visual Studio, Git / GitHub, CMake
-- 프레임워크 · .NET, SFML, OpenGL
+<!-- profile-tools -->
 
 ## 활동
 
-- [캡스톤 디자인 발표 금상 수상 (2022.05)](https://github.com/G1rmmr/VirEarth)
+<!-- profile-activities -->
 
 </section>
 </div>

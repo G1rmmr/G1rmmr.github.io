@@ -7,7 +7,16 @@
   <section id="profile-panel" hidden>
     <label for="bio">소개글</label>
     <textarea id="bio" rows="4" maxlength="500" disabled></textarea>
-    <button type="button" id="bio-save" disabled>소개글 저장</button>
+    <p>목록은 한 줄에 한 항목씩 입력하세요. 링크는 [이름](주소) 형식으로 넣을 수 있습니다.</p>
+    <label for="projects">프로젝트</label>
+    <textarea id="projects" rows="4" maxlength="8000" disabled></textarea>
+    <label for="career">경력과 학력</label>
+    <textarea id="career" rows="4" maxlength="8000" disabled></textarea>
+    <label for="tools">개발 환경</label>
+    <textarea id="tools" rows="4" maxlength="8000" disabled></textarea>
+    <label for="activities">활동</label>
+    <textarea id="activities" rows="4" maxlength="8000" disabled></textarea>
+    <button type="button" id="bio-save" disabled>정보 저장</button>
     <p id="bio-status" role="status"></p>
   </section>
   <section id="post-panel" aria-label="글쓰기">

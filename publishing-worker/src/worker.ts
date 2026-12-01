@@ -385,19 +385,24 @@ async function deployment(url, user) {
 }
 
 async function profile(req, env, user) {
-  const endpoint = `/repos/${REPO}/contents/docs/profile.txt`;
+  const endpoint = `/repos/${REPO}/contents/docs/profile.json`;
   if (req.method === "GET") {
     const file = await githubData(await github(user.token, endpoint + "?ref=main"));
-    const bio = new TextDecoder().decode(unb64(file.content.replace(/\s/g, ""))).trim();
-    return json({ bio, sha: file.sha });
+    const info = JSON.parse(new TextDecoder().decode(unb64(file.content.replace(/\s/g, ""))));
+    return json({ ...info, sha: file.sha });
   }
   checkMutation(req, env, user);
   const data = await readPost(req);
   if (typeof data?.bio !== "string" || !data.bio.trim() || data.bio.length > 500 || !SHA.test(data.sha || "")) throw new Problem(400, "소개글은 1~500자로 입력하세요.");
+  const info = { bio: data.bio.trim() };
+  for (const key of ["projects", "career", "tools", "activities"]) {
+    if (typeof data[key] !== "string" || data[key].length > 8000) throw new Problem(400, "각 목록은 8000자 이내로 입력하세요. 최신 편집 화면에서 다시 시도하세요.");
+    info[key] = data[key].trim();
+  }
   const response = await github(user.token, endpoint, { method: "PUT", body: JSON.stringify({
-    branch: "main", sha: data.sha, message: "[blog] 소개글 수정", content: b64(enc.encode(data.bio.trim() + "\n"))
+    branch: "main", sha: data.sha, message: "[blog] 홈 정보 수정", content: b64(enc.encode(JSON.stringify(info, null, 2) + "\n"))
   }) });
-  if ([409, 422].includes(response.status)) throw new Problem(409, "소개글이 변경되었습니다. 입력 내용을 복사한 뒤 새로고침하세요.");
+  if ([409, 422].includes(response.status)) throw new Problem(409, "프로필 정보가 변경되었습니다. 입력 내용을 복사한 뒤 새로고침하세요.");
   const result = await githubData(response);
   return json({ sha: result.content.sha });
 }
