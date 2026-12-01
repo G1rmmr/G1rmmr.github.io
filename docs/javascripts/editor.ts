@@ -123,6 +123,48 @@ declare global { interface Window { __blogEditorInitialized?: boolean } }
       status.textContent = "로그인 상태를 확인하지 못했습니다. 페이지를 새로고침하세요.";
       return;
     }
+    const writeMode = root.querySelector<HTMLButtonElement>("#write-mode");
+    if (writeMode) {
+      const infoMode = root.querySelector<HTMLButtonElement>("#info-mode")!;
+      const postPanel = root.querySelector<HTMLElement>("#post-panel")!;
+      const profilePanel = root.querySelector<HTMLElement>("#profile-panel")!;
+      const bio = root.querySelector<HTMLTextAreaElement>("#bio")!;
+      const save = root.querySelector<HTMLButtonElement>("#bio-save")!;
+      const feedback = root.querySelector<HTMLElement>("#bio-status")!;
+      let sha = "";
+      let busy = false;
+      function selectInfo(info: boolean) {
+        profilePanel.hidden = !info;
+        postPanel.hidden = info;
+        infoMode.setAttribute("aria-pressed", String(info));
+        writeMode.setAttribute("aria-pressed", String(!info));
+      }
+      async function syncProfile(saving: boolean) {
+        if (busy) return;
+        busy = true;
+        bio.disabled = save.disabled = true;
+        feedback.textContent = saving ? "저장 중…" : "불러오는 중…";
+        try {
+          const response = await window.fetch("/api/profile", saving ? {
+            method: "PUT", headers: { "Content-Type": "application/json", "X-CSRF-Token": session.csrf },
+            body: JSON.stringify({ bio: bio.value, sha })
+          } : { cache: "no-store" });
+          const data = await response.json();
+          if (!response.ok) throw new Error(data.error || "소개글 요청에 실패했습니다.");
+          sha = data.sha;
+          if (!saving) bio.value = data.bio;
+          feedback.textContent = saving ? "저장했습니다. 배포가 끝나면 홈에 반영됩니다." : "";
+        } catch (error) {
+          feedback.textContent = error instanceof Error ? error.message : "소개글 요청에 실패했습니다.";
+        } finally {
+          busy = false;
+          bio.disabled = save.disabled = !sha;
+        }
+      }
+      writeMode.onclick = () => selectInfo(false);
+      infoMode.onclick = () => { selectInfo(true); if (!sha) void syncProfile(false); };
+      save.onclick = () => void syncProfile(true);
+    }
     root.hidden = false;
     try {
       const selected = localStorage.getItem(`${key}:selected`);

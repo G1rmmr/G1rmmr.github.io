@@ -31,3 +31,8 @@ wrangler-debug.log*
 .DS_Store
 Thumbs.db
 Desktop.ini
+
+# Local editor and test output
+/.idea/
+/test-results/
+/playwright-report/

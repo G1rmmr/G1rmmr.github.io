@@ -384,6 +384,24 @@ async function deployment(url, user) {
   return json({ status: run.status === "completed" ? (run.conclusion === "success" ? "success" : "failure") : "running", workflow_url: run.html_url });
 }
 
+async function profile(req, env, user) {
+  const endpoint = `/repos/${REPO}/contents/docs/profile.txt`;
+  if (req.method === "GET") {
+    const file = await githubData(await github(user.token, endpoint + "?ref=main"));
+    const bio = new TextDecoder().decode(unb64(file.content.replace(/\s/g, ""))).trim();
+    return json({ bio, sha: file.sha });
+  }
+  checkMutation(req, env, user);
+  const data = await readPost(req);
+  if (typeof data?.bio !== "string" || !data.bio.trim() || data.bio.length > 500 || !SHA.test(data.sha || "")) throw new Problem(400, "소개글은 1~500자로 입력하세요.");
+  const response = await github(user.token, endpoint, { method: "PUT", body: JSON.stringify({
+    branch: "main", sha: data.sha, message: "[blog] 소개글 수정", content: b64(enc.encode(data.bio.trim() + "\n"))
+  }) });
+  if ([409, 422].includes(response.status)) throw new Problem(409, "소개글이 변경되었습니다. 입력 내용을 복사한 뒤 새로고침하세요.");
+  const result = await githubData(response);
+  return json({ sha: result.content.sha });
+}
+
 async function route(req, env) {
   const url = new URL(req.url);
   if (url.origin !== env.PUBLISHER_ORIGIN) return json({ error: "올바른 WRITE 주소를 이용하세요." }, 400);
@@ -412,6 +430,7 @@ async function route(req, env) {
       },
     }).transform(copy);
   }
+  if (url.pathname === "/api/profile" && ["GET", "PUT"].includes(req.method)) return profile(req, env, user);
   if (url.pathname === "/api/session" && req.method === "GET") return json({ login: "G1rmmr", csrf: user.csrf_token, expires_at: user.expires_at });
   if (url.pathname === "/api/images" && req.method === "POST") return uploadImage(req, env, user);
   if (url.pathname.startsWith("/media/") && req.method === "GET") return imagePreview(url, user);

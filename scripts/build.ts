@@ -43,7 +43,7 @@ async function emit(path: string, content: string) {
 }
 
 async function page(url: string, title: string, body: string, script = "") {
-  const nav = [["/", "소개"], ["/posts/", "게시물"], ["/search/", "검색"], [publisher, "글쓰기"]]
+  const nav = [["/", "소개"], ["/posts/", "게시물"], ["/search/", "검색"], [publisher, "수정"]]
     .map(([href, label]) => {
       const current = href === url || (href === publisher && url === "/write/") ? "page"
         : href === "/posts/" && url.startsWith(href) ? "location" : "";
@@ -101,9 +101,11 @@ for (const name of await readdir(join(docs, "posts"))) {
 }
 posts.sort((a,b) => b.date.localeCompare(a.date) || b.url.localeCompare(a.url));
 const home = render(await readFile(join(docs, "index.md"), "utf8"), "/");
-await page("/", home.title, home.body.replace("<!-- recent-posts -->", postList(posts.slice(0, 3))));
+const bio = (await readFile(join(docs, "profile.txt"), "utf8")).trim();
+entries.find(entry => entry.url === "/")!.text += " " + bio;
+await page("/", home.title, home.body.replace("<!-- profile-bio -->", () => escape(bio)).replace("<!-- recent-posts -->", postList(posts.slice(0, 3))));
 await page("/posts/", "게시물", `<section class="archive"><h1>게시물</h1>${postList(posts)}</section>`);
-await page("/write/", "글쓰기", await readFile(join(docs,"write.md"),"utf8"), "/javascripts/editor.js");
+await page("/write/", "수정", await readFile(join(docs,"write.md"),"utf8"), "/javascripts/editor.js");
 await page("/search/", "검색", '<section class="search"><h1>검색</h1><label for="query">제목 또는 본문</label><input id="query" name="q" type="search" placeholder="검색어 입력" enterkeyhint="search"><p role="status"></p><ul id="results"></ul></section>', "/assets/search.js");
 await page("/404.html", "페이지를 찾을 수 없습니다", '<h1>페이지를 찾을 수 없습니다</h1><a href="/posts/">게시물 목록</a>');
 await emit("search.json", JSON.stringify(entries));

@@ -1,5 +1,16 @@
 <div id="blog-editor" hidden>
-  <h1>글쓰기</h1>
+  <h1>수정</h1>
+  <div class="editor-toolbar">
+    <button type="button" id="write-mode" aria-controls="post-panel" aria-pressed="true">글쓰기</button>
+    <button type="button" id="info-mode" aria-controls="profile-panel" aria-pressed="false">정보 변경</button>
+  </div>
+  <section id="profile-panel" hidden>
+    <label for="bio">소개글</label>
+    <textarea id="bio" rows="4" maxlength="500" disabled></textarea>
+    <button type="button" id="bio-save" disabled>소개글 저장</button>
+    <p id="bio-status" role="status"></p>
+  </section>
+  <section id="post-panel" aria-label="글쓰기">
   <div class="editor-post-tools">
     <label for="post-select">편집할 글</label>
     <select id="post-select"><option value="">새 글 작성</option></select>
@@ -33,6 +44,7 @@
       <button type="button" id="post-confirm-accept">확인</button>
     </div>
   </dialog>
+  </section>
 </div>
 
 <noscript>편집창을 사용하려면 JavaScript를 활성화하세요.</noscript>

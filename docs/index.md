@@ -1,11 +1,14 @@
 <div class="home-layout">
 <div class="profile">
 
-<img src="img/profile.png" alt="" width="96" height="96">
+<div class="profile-heading">
+<a class="avatar" href="https://github.com/G1rmmr" aria-label="John Nam의 GitHub 프로필"><img src="https://github.com/G1rmmr.png?size=320" alt="" width="160" height="160"></a>
 
 # John Nam
 
-코딩하지 않기 위해 코딩하는 인간
+</div>
+
+<p class="bio"><!-- profile-bio --></p>
 
 <div class="contact">
 
